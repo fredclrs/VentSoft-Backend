@@ -24,7 +24,40 @@ namespace Application.UseCase.FormaDePagoOperation.Command.AddFormaDePago
         {
             try
             {
+                var nombre = NombreFormaDePago.Normalizar(request.FormaDePagoDto.Nombre);
+                var mismoNombre = (await _repository.GetAllAsync())
+                    .Where(f => NombreFormaDePago.Iguales(f.Nombre, nombre))
+                    .ToList();
+
+                // Ya hay una activa con ese nombre: no se crea otra igual.
+                if (mismoNombre.Any(f => f.Estado != "IN"))
+                    return BaseResponse<FormaDePagoDto>.FailureResponse($"Ya existe una forma de pago con el nombre \"{nombre}\".");
+
+                // Existe pero dada de baja: en vez de crear un duplicado, se REACTIVA la original con
+                // los datos nuevos. Así las ventas viejas y las nuevas quedan en la misma forma de
+                // pago (los reportes no muestran dos "Transferencia").
+                var dadaDeBaja = mismoNombre.OrderByDescending(f => f.Id).FirstOrDefault();
+                if (dadaDeBaja != null)
+                {
+                    dadaDeBaja.Nombre = nombre;
+                    dadaDeBaja.EsEfectivo = request.FormaDePagoDto.EsEfectivo;
+                    dadaDeBaja.PorcentajeRecargo = request.FormaDePagoDto.PorcentajeRecargo;
+                    dadaDeBaja.Estado = "AC";
+                    dadaDeBaja.UserBaja = null;
+                    dadaDeBaja.FechaBaja = null;
+                    dadaDeBaja.UserActualizado = "system";
+                    dadaDeBaja.FechaActualizado = DateTime.Now;
+
+                    _repository.Update(dadaDeBaja);
+                    await _repository.SaveChangesAsync();
+
+                    return BaseResponse<FormaDePagoDto>.SuccessResponse(
+                        _mapper.Map<FormaDePagoDto>(dadaDeBaja),
+                        "La forma de pago estaba dada de baja: se volvió a dar de alta.");
+                }
+
                 var formaDePago = _mapper.Map<FormaDePago>(request.FormaDePagoDto);
+                formaDePago.Nombre = nombre;
                 formaDePago.Estado = "AC";
                 formaDePago.FechaRegistro = DateTime.Now;
 

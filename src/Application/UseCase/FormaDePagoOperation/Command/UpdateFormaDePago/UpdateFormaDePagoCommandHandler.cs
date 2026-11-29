@@ -28,7 +28,14 @@ namespace Application.UseCase.FormaDePagoOperation.Command.UpdateFormaDePago
                 if (formaDePago == null)
                     return BaseResponse<FormaDePagoDto>.FailureResponse("No se encontró la forma de pago.");
 
+                // No se puede renombrar para que quede igual a OTRA forma de pago activa.
+                var nombre = NombreFormaDePago.Normalizar(request.FormaDePagoDto.Nombre);
+                var todas = await _repository.GetAllAsync();
+                if (todas.Any(f => f.Id != request.Id && f.Estado != "IN" && NombreFormaDePago.Iguales(f.Nombre, nombre)))
+                    return BaseResponse<FormaDePagoDto>.FailureResponse($"Ya existe una forma de pago con el nombre \"{nombre}\".");
+
                 _mapper.Map(request.FormaDePagoDto, formaDePago);
+                formaDePago.Nombre = nombre;
                 formaDePago.UserActualizado = "system";
                 formaDePago.FechaActualizado = DateTime.Now;
 
