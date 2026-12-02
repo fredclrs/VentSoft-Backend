@@ -37,11 +37,16 @@ namespace Domain.Common
         /// típica de sacar plata de la caja, así que solo lo hace quien el dueño elija.</summary>
         public const string Anular = "anular";
 
+        /// <summary>Ver la ganancia bruta en "Ventas del día" (y lo vendido sin costo cargado). Aparte
+        /// de VentasDelDia a propósito: el cajero necesita ese reporte para cerrar la caja, pero no
+        /// tiene por qué ver cuánto gana el negocio.</summary>
+        public const string VerGanancias = "ver_ganancias";
+
         public static readonly string[] Todos =
         {
             Ventas, Compras, Cobros, Pagos, CuentasPorCobrar, CuentasPorPagar,
             Inventario, VentasDelDia, Usuarios, Configuracion, Entregas, Liquidaciones,
-            VentasPorVendedor, Anular,
+            VentasPorVendedor, Anular, VerGanancias,
         };
     }
 }

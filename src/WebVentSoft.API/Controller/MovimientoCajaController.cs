@@ -45,8 +45,12 @@ namespace WebVentSoft.API.Controllers
             return response.Success ? Ok(response) : BadRequest(response);
         }
 
-        /// <summary>Da de baja (lógica) un movimiento cargado por error.</summary>
+        /// <summary>Da de baja (lógica) un movimiento cargado por error. Además de VentasDelDia
+        /// (el de la clase) pide Anular: si el cajero pudiera borrar sus propias salidas ("saqué
+        /// 500"), la caja le cerraría igual aunque falte la plata. Borrar queda para la gente de
+        /// confianza del dueño.</summary>
         [HttpDelete]
+        [Authorize(Roles = Permisos.Anular)]
         [ProducesResponseType(typeof(BaseResponse<MovimientoCajaDto>), 200)]
         [ProducesResponseType(typeof(BaseResponse<MovimientoCajaDto>), 400)]
         public async Task<IActionResult> Delete([FromQuery] int id)
