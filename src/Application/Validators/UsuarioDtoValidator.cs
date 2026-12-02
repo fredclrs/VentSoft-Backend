@@ -16,8 +16,13 @@ namespace Application.Validators
             RuleFor(u => u.DocumentoIdentidad)
                 .NotEmpty().WithMessage("El documento de identidad es obligatorio.");
 
+            // Sin espacios (un "maria " con espacio al final después no puede entrar escribiendo
+            // "maria" y no se entiende por qué), mínimo 3 caracteres, solo letras, números, punto,
+            // guion y guion bajo. No se exige correo: en la caja se escribe "maria", no un mail.
             RuleFor(u => u.NombreUsuario)
-                .NotEmpty().WithMessage("El nombre de usuario es obligatorio.");
+                .NotEmpty().WithMessage("El nombre de usuario es obligatorio.")
+                .Matches(@"^[\p{L}\p{N}._-]{3,50}$")
+                .WithMessage("El usuario debe tener al menos 3 caracteres, sin espacios: solo letras, números, punto, guion o guion bajo. Ej: maria o juan.perez");
 
             RuleFor(u => u.Permisos)
                 .Must(permisos =>
